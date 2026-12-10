@@ -8,3 +8,12 @@ scratch/**
 !scratch/README.md
 **/explorations/**
 **/!explorations/README.md
+
+.env
+data/
+*.zip
+*.json
+*.tar
+install.ps1
+__pycache__/
+.venv/
