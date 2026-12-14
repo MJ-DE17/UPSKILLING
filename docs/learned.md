@@ -1,77 +1,110 @@
-# Learned
+# Learned: Week 1, AI-Native Ways of Working
 
-- 2026-12-10 | Installed skills with databricks aitools | skills = knowledge, MCP = hands | git was missing for the installer
-- 2026-12-10 | Read Yelp terms | academic-only license, no sharing | switched dataset
-- Uploaded raw files to a UC volume "/Volumes/mcp_ai_databricks_catalog/yelp_training/raw_files/business.jsonl" | volumes = governed file storage for bronze 
-|"
+## Day 1: setup
 
-# What i learnt on day 1 : 
-- insatlled dev kit from repo, insatlled the sdk for gemini, set up the dab validated that , intiiated the git repository , added the cost log table , mcp check , then data set has been adde to the voume in the databricks account.
+- Installed the AI Dev Kit from the repo and the Gemini SDK.
+- Set up and validated a Databricks Asset Bundle (DAB).
+- Initialised the git repository and added a cost log table.
+- Uploaded the dataset to a Unity Catalog volume:
+  `/Volumes/mcp_ai_databricks_catalog/yelp_training/raw_files/business.jsonl`
+- Working in my personal Free Edition workspace and personal repo.
 
-the ai dev kit was mssign with the mcpserver , so installe dhtem seperatly to fix 
-- MCP installer failed to parse | PS 5.1 reads BOM-less UTF-8 as ANSI, em-dash -> curly quote | fix: re-save with BOM | lesson: scattered errors = suspect encoding
-- Dev kit = knowledge + tools, not judgment | evals/guardrails are my job
-- .\mcp_install.ps1 -Tools antigravity -Global -Profile_ Dev
-It builds the virtual environment, which takes a few minutes, then writes the MCP config entry. Paste the output when it finishes, or the next error if there is one.
-- Antigravity CLI didn't load Databricks MCP | installer wrote to ~/.gemini/antigravity/mcp_config.json, CLI reads ~/.gemini/config/mcp_config.json | fix: merged databricks entry into config/mcp_config.json and restarted CLI | lesson: verify which config path the host client actually reads
+| Date | What I did | Why it works | What broke |
+|---|---|---|---|
+| 2026-12-10 | Installed skills with `databricks aitools` | Skills = knowledge, MCP = hands | git was missing for the installer |
+| 2026-12-10 | Read the Yelp terms | Academic or non-commercial licence, no sharing | Kept data local and gitignored |
+| 2026-12-10 | Uploaded raw files to a UC volume | Volumes = governed file storage for bronze | |
 
-Antigravity CLI (Host/Client)                run_server.py (MCP Server)
-             │                                           │
-             │──── 1. initialize (protocol handshake) ──>│
-             │<─── capabilities & server info ───────────│
-             │                                           │
-             │──── 2. tools/list ───────────────────────>│
-             │<─── JSON list of all ~50 tools + schemas ─│
-             │                                           │
-   [You ask: "List my Unity Catalogs"]                   │
-   [LLM picks `list_catalogs` from the tool list]        │
-             │                                           │
-             │──── 3. tools/call (name: list_catalogs) ─>│
-             │                                           ├──> Calls Databricks SDK
-             │                                           │    using profile "Dev"
-             │<─── JSON result (catalog names) ──────────│
+### Fixing the MCP server
 
-How the agent discovers tools: On startup, the host client (Antigravity CLI) spawns run_server.py over stdio and sends a JSON-RPC tools/list request. FastMCP inspects all functions decorated with @mcp.tool()—extracting their function names, docstrings, and Python type-hint JSON schemas—and returns that manifest so the LLM sees every available tool and its required parameters before any prompt is even processed.
+The AI Dev Kit installer no longer includes the MCP server, so I installed it
+separately with `mcp_install.ps1`.
 
+| Problem | Cause | Fix | Lesson |
+|---|---|---|---|
+| MCP installer failed to parse | Windows PowerShell 5.1 reads UTF-8 without a BOM as ANSI, so the em-dash became a curly quote | Re-saved the `.ps1` files with a BOM | Scattered errors usually mean something invisible, such as encoding |
+| Antigravity CLI did not load the Databricks MCP | The installer wrote to `~/.gemini/antigravity/mcp_config.json`, but the CLI reads `~/.gemini/config/mcp_config.json` | Merged the `databricks` entry into the second file and restarted the CLI | Check which config path the client actually reads |
 
-# Learned: Week 1 summary
+Command used:
 
-**Setup:** Antigravity (Gemini), Databricks CLI, AI Dev Kit skills, and the MCP
-server (separate installer; needed a BOM fix for PowerShell 5.1). Working in
-my personal Free Edition workspace and personal repo.
-**Dataset:** Yelp, Tucson slice (9,250 businesses, 100,000 reviews). Only business
-fields in prompts. Data stays local and gitignored (Yelp licence limits sharing).
+```powershell
+.\mcp_install.ps1 -Tools antigravity -Global -Profile_ Dev
+```
 
-## Dataset structure (illustrative values, not real rows)
+Dev kit = knowledge + tools, not judgment. Evals and guardrails are my job.
 
-    business.jsonl  (one JSON object per line)
-    ├── business_id, name, city, state, stars, review_count, is_open
-    ├── hours        { Monday: "9:00-17:00", Tuesday: ... }      7 string fields
-    └── attributes   39 fields, all strings
-        ├── plain:  WiFi: "u'free'", Alcohol: "'none'", ...      32 fields
-        └── nested: Ambience: "{u'casual': True, u'divey': None}"  7 fields
-                    (Python-style text, not JSON)
+### How the agent discovers MCP tools
 
-    Bronze (raw copy)                 Silver (flattened)
-    ┌─────────────┬────────────┐      ┌──────────┬────────────┬──────────────────┐
-    │ business_id │ attributes │  ->  │ business │ hours_mon  │ ambience_casual  │
-    │ b1          │ "{u'casual │      │ b1       │ 9:00-17:00 │ true             │
-    │             │ ': True}"  │      │          │            │                  │
-    └─────────────┴────────────┘      └──────────┴────────────┴──────────────────┘
+```text
+Antigravity CLI (host/client)                 run_server.py (MCP server)
+            |                                          |
+            |---- 1. initialize (handshake) ---------->|
+            |<--- capabilities and server info --------|
+            |                                          |
+            |---- 2. tools/list ---------------------->|
+            |<--- list of ~50 tools + their schemas ---|
+            |                                          |
+  [I ask: "List my Unity Catalogs"]                    |
+  [The model picks list_catalogs from the tool list]   |
+            |                                          |
+            |---- 3. tools/call (list_catalogs) ------>|
+            |                                          |--> Databricks SDK,
+            |                                          |    profile "Dev"
+            |<--- JSON result (catalog names) ---------|
+```
+
+On startup the client launches `run_server.py` over stdio and sends a JSON-RPC
+`tools/list` request. FastMCP inspects every function decorated with
+`@mcp.tool()` and returns its name, docstring and type-hint schema. The model
+sees all available tools before any prompt is processed.
+
+## Dataset
+
+Yelp, Tucson slice: 9,250 businesses and 100,000 reviews. Only business fields
+went into prompts, never review text. The Yelp licence limits sharing, so the
+data stays local and gitignored.
+
+### Structure (illustrative values, not real rows)
+
+```text
+business.jsonl   (one JSON object per line)
+|-- business_id, name, city, state, stars, review_count, is_open
+|-- hours        { Monday: "9:00-17:00", Tuesday: ... }      7 string fields
+`-- attributes   39 fields, all strings
+    |-- plain:   WiFi: "u'free'", Alcohol: "'none'", ...     32 fields
+    `-- nested:  Ambience: "{u'casual': True, u'divey': None}"   7 fields
+                 (Python-style text, not JSON)
+```
+
+### Bronze to silver
+
+```text
+Bronze (raw copy)                 Silver (flattened)
++-------------+------------+      +----------+------------+-----------------+
+| business_id | attributes |      | business | hours_mon  | ambience_casual |
++-------------+------------+  ->  +----------+------------+-----------------+
+| b1          | "{u'casual |      | b1       | 9:00-17:00 | true            |
+|             |  ': True}" |      |          |            |                 |
++-------------+------------+      +----------+------------+-----------------+
+```
 
 ## Experiment: same task, without vs with workspace tools
+
+Task: load `business.jsonl` into bronze, then flatten `attributes` and `hours`
+into silver. Full numbers are in `NOTES.md`.
+
 | | Run A (files only) | Run B (MCP) |
 |---|---|---|
-| Real names | placeholders | found itself |
-| Nested attributes | left as text | parsed to 49 columns |
-| Check | printed counts | compared to source |
-| Existing tables | would overwrite | asked first |
-Details and numbers are in NOTES.md.
+| Real names | Placeholders | Found by itself |
+| Nested attributes | Left as text | Parsed to 49 columns |
+| Check | Printed counts | Compared against the source |
+| Existing tables | Would have overwritten | Asked first |
 
 ## Takeaways
+
 1. Tools let the agent check real data instead of guessing.
 2. Spotting a problem is not the same as fixing it.
-3. Sample several rows (the u'' prefix showed in only some).
-4. A check that only prints a number can't fail. Compare to the source.
-5. Allow tool calls once; read the SQL; check side effects (it made a job).
+3. Sample several rows (the `u''` prefix appeared in only some).
+4. A check that only prints a number can never fail. Compare to the source.
+5. Allow tool calls once, read the SQL, and check side effects (it created a job).
 6. Never paste secrets, client data or review text into a model.
