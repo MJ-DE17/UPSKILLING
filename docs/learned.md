@@ -30,3 +30,5 @@ Antigravity CLI (Host/Client)                run_server.py (MCP Server)
              │                                           ├──> Calls Databricks SDK
              │                                           │    using profile "Dev"
              │<─── JSON result (catalog names) ──────────│
+
+How the agent discovers tools: On startup, the host client (Antigravity CLI) spawns run_server.py over stdio and sends a JSON-RPC tools/list request. FastMCP inspects all functions decorated with @mcp.tool()—extracting their function names, docstrings, and Python type-hint JSON schemas—and returns that manifest so the LLM sees every available tool and its required parameters before any prompt is even processed.

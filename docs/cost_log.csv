@@ -1,2 +1,3 @@
-date,task,model,input_tokens,output_tokens
-2026-12-10,setup test,gemini-flash,,
+date,task,model,tokens_in,tokens_out,run_time,notes
+2026-12-11,Run A (files only),Gemini via Antigravity,,,16 min,tokens not shown
+2026-12-12,Run B (MCP),Gemini 4 Hydrogen,,,57.8 s job,tokens not shown
