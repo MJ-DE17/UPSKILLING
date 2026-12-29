@@ -108,3 +108,14 @@ into silver. Full numbers are in `NOTES.md`.
 4. A check that only prints a number can never fail. Compare to the source.
 5. Allow tool calls once, read the SQL, and check side effects (it created a job).
 6. Never paste secrets, client data or review text into a model.
+
+
+## Week 2: Embeddings
+- It's dimensions of the whole sentence (or text), not of single words.
+- An embedding turns text into 3,072 numbers (a location on a meaning map).
+  Similar meaning = nearby. Compared with cosine similarity.
+- "Create a table" vs "make a new table" scored 0.77 with few shared words:
+  embeddings match meaning, not words.
+- "Create" vs "delete" scored highest (0.84): they capture topic more than
+  exact intent. Retrieval can return a wrong-but-similar chunk.
+- Unrelated text still scored ~0.43, so scores are relative. Rank, don't threshold blindly.
