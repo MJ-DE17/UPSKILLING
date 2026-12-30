@@ -9,6 +9,7 @@ dependencies = [
     #
     # LIMITATION: for pipelines, dependencies are cached during development;
     # add dependencies to the 'environment' section of your pipeline.yml file instead
+    "unitycatalog-ai[databricks]>=0.8.0",
 ]
 
 [dependency-groups]
