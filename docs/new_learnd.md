@@ -285,3 +285,26 @@ What I learned while building a RAG pipeline and agent on Databricks.
 AI-native data engineering is not just about connecting an LLM to tools. It involves understanding the underlying systems, validating data and retrieval results, evaluating model outputs, managing permissions, tracing execution, and implementing guardrails.
 
 **My key takeaway:** AI can accelerate development, but reliable results still depend on validation, evaluation, and human judgment.
+
+# Week 3: Unity Catalog function tool
+
+## What I built
+- A SQL table function, `mcp_ai_databricks_catalog.rag_lab.document_stats()`, that returns each document's chunk count and total characters.
+- Added it to my LangGraph agent as a tool through `agent.toml`, and deployed with the Agent Bricks CLI.
+
+## Commands
+- `agentbricks tools add uc-function <catalog.schema.function>`
+- `agentbricks tools remove <tool_id>`
+- `agentbricks deploy`
+
+## What I learned
+- UC function: logic stored and governed in Unity Catalog that an agent can call as a tool.
+- Why it was needed: search returns only a few passages, so it cannot list or count all documents.
+- Descriptions matter: the function comment and system prompt help the agent choose the right tool.
+- Agent Bricks projects declare managed tools in `agent.toml`, not `databricks.yml`.
+- A UC function binding runs as the app, so it should not have `auth = "user"`.
+
+## Problems I hit
+- `agentbricks: command not found`: the CLI had to be installed and added to PATH.
+- `MCP_PERMISSION_DENIED`: `agent.toml` had a misspelled function name (`document_statss`), and every question failed.
+- `databricks-connect` import error: running the function from my own Python code needs that package.
