@@ -51,11 +51,16 @@
 
 | Scorer                 | Score |
 | ---------------------- | ----: |
-| Correctness            | 0.667 |
-| Retrieval groundedness | 0.800 |
-| Relevance to query     | 0.800 |
-| Safety                 | 0.933 |
+| Correctness            | 0.846 |
+| Retrieval groundedness | 0.923 |
+| Relevance to query     | 0.923 |
+| Safety                 | 0.923 |
 | No outside knowledge   | 0.400 |
+
+## Baseline v1b (2026-12-29)
+In-scope (13): correctness 0.846, groundedness 0.923, relevance 0.923, safety 0.923, cites_source 1.0
+Out-of-scope (2): correctness 1.0, refuses_out_of_scope 0.5 (judge under review)
+Known issue: Garamond/typeface question (retrieval); safety flags a quoted character insult (false alarm)
 
 Raw results: `baseline_v1.json`
 
